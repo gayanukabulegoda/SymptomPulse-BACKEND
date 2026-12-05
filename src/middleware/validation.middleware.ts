@@ -1,5 +1,5 @@
 import {Request, Response, NextFunction} from 'express';
-import {AnyZodObject, ZodError} from 'zod';
+import {ZodError, ZodType} from 'zod';
 import {ApiError} from '../utils/apiError';
 import logger from "../utils/logger";
 /**
@@ -9,7 +9,7 @@ import logger from "../utils/logger";
  * @throws `{ApiError}` 400 - Validation failed
  * @throws `{Error}` Any other error
  */
-export const validateRequest = (schema: AnyZodObject) => {
+export const validateRequest = (schema: ZodType) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             await schema.parseAsync({
@@ -20,7 +20,7 @@ export const validateRequest = (schema: AnyZodObject) => {
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                const message = error.errors.map(err => `${err.path.join('.')} - ${err.message}`).join(', ');
+                const message = error.issues.map(err => `${err.path.join('.')} - ${err.message}`).join(', ');
                 next(new ApiError(400, `Validation failed: ${message}`));
                 logger.error('Validation error:', message);
             }
